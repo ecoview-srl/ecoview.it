@@ -199,6 +199,13 @@ footer a{color:#fff}footer b{color:#fff;font-weight:600}footer .nw{white-space:n
 .collh a:hover{background:var(--paper)}.collh b{font-size:2rem;line-height:1;color:var(--green2);grid-row:span 2;min-width:2.2ch}.collh small{margin-top:4px}.collh span{font-weight:600}.collh small{color:var(--mute);font-size:14px;line-height:1.45}
 .wchi{font-size:14px;color:var(--green2);font-weight:600;margin:-4px 0 10px}
 .prose h2{font-size:1.25rem;margin:26px 0 8px}.prose p{max-width:none}
+.blogband{padding-top:0}.blogband h2 span{color:var(--green2)}
+.bposts{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.bpost{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none;color:var(--ink);background:#fff;transition:box-shadow .15s}
+.bpost:hover{box-shadow:0 4px 16px rgba(0,0,0,.08)}
+.bimg{display:block;aspect-ratio:2/1;background:var(--paper) center/cover no-repeat}.bimg.none{background:linear-gradient(135deg,var(--paper),#e8efdc)}
+.btx{display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px;flex:1}.btx b{font-size:1.02rem;line-height:1.35}.btx small{color:var(--mute);font-size:13px}.btx em{font-style:normal;color:var(--green2);font-weight:600;font-size:14px;margin-top:auto}
+@media(max-width:760px){.bposts{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:6px}.bpost{flex:0 0 78%;scroll-snap-align:start}}
 </style>
 </head>
 <body>
@@ -301,6 +308,7 @@ V.home=()=>`
   ${u?`<p class="last"><span>${a.areas?'Ultimo lavoro':'Ultima docenza'}</span> ${esc(u.t)}${u.y?' · '+u.y:''}</p>`:''}<a class="more2" href="#${a.h}">${esc(a.cta)} →</a></div></div>`}).join('')}</div>
  <p style="margin-top:22px"><a href="#esperienze">Tutti i ${N} lavori →</a> &nbsp; <a href="#pubblicazioni">Le ${D.bib.length} pubblicazioni →</a></p>
 </div></section>
+<section class="band blogband" id="blogband" hidden><div class="wrap"><div class="head"><h2>Dal blog <span>Visione Ecologica</span></h2><a href="https://www.visionecologica.it/" target="_blank" rel="noopener">Tutti gli articoli ↗</a></div><div class="bposts" id="bposts"></div></div></section>
 <section class="band" style="padding-top:0"><div class="wrap">
  <div class="nums">
   <a href="#esperienze"><b>${N}</b><span>lavori documentati</span></a>
@@ -465,6 +473,7 @@ V['privacy-policy']=()=>`<section class="band"><div class="wrap prose" style="ma
 <p><b>Statistiche di visita.</b> Per sapere quante persone visitano il sito e quali pagine leggono usiamo Cloudflare Web Analytics (Cloudflare Inc.), che raccoglie solo dati aggregati e anonimi (pagine viste, provenienza, paese, tipo di dispositivo) senza usare cookie, senza memorizzare dati sul tuo dispositivo e senza identificare o seguire i singoli visitatori. Il trasferimento verso gli Stati Uniti si basa sul Data Privacy Framework UE-USA.</p>
 <p><b>Dati di navigazione.</b> Il sito è ospitato su GitHub Pages (GitHub Inc., USA). Come ogni server web, GitHub registra in automatico alcuni dati tecnici delle visite, tra cui l'indirizzo IP, per garantire il funzionamento e la sicurezza del servizio. Il trattamento avviene secondo l'informativa di GitHub; il trasferimento verso gli Stati Uniti si basa sul Data Privacy Framework UE-USA.</p>
 <p><b>Caratteri tipografici.</b> I caratteri del sito sono caricati da Google Fonts (Google Ireland Ltd): per scaricarli il browser comunica a Google il proprio indirizzo IP.</p>
+<p><b>Articoli del blog.</b> La home mostra gli ultimi articoli del nostro blog Visione Ecologica: per caricarli il browser si collega a visionecologica.it, che riceve l'indirizzo IP del visitatore. Non vengono usati cookie.</p>
 <p><b>E-mail.</b> Se ci scrivi, usiamo il tuo indirizzo e i dati del messaggio solo per risponderti e per l'eventuale rapporto professionale che ne segue.</p>
 <h2>Cookie</h2><p>Il sito non installa cookie, né propri né di terze parti. Non serve quindi alcun consenso.</p>
 <h2>Link esterni</h2><p>Il sito rimanda a siti di terzi (enti, WebGIS, editori, DOI): per quei siti valgono le rispettive informative.</p>
@@ -475,6 +484,14 @@ V.contatti=()=>`<section class="band"><div class="wrap">${crumb([['home','Home']
 <div class="card"><span class="k">Referente sede Molise</span><h3>Ludovico Frate</h3><p>+39 333 376 7557<br>ludovicofrate@ecoview.it</p><p><a href="tel:+393333767557">Chiama</a> · <a href="mailto:ludovicofrate@ecoview.it">Scrivi</a> · <a href="https://ludovicofrate.it/" target="_blank" rel="noopener">ludovicofrate.it ↗</a></p></div>
 <div class="card"><span class="k">Ecoview srl</span><h3>info@ecoview.it</h3><p>PEC: ecoviewsrl2021@pec.it</p><p>Per un preventivo indicate il tipo di procedura, il comune e i tempi.</p><p><a href="mailto:info@ecoview.it">Scrivi</a></p></div></div></div></section>`;
 
+
+V.home.after=()=>{
+  const box=document.getElementById('bposts'),band=document.getElementById('blogband');if(!box)return;
+  const show=ps=>{if(!ps||!ps.length)return;box.innerHTML=ps.map(p=>{const e=p._embedded||{},m=(e['wp:featuredmedia']||[])[0],s=m&&m.media_details&&m.media_details.sizes,img=(s&&(s.medium_large||s.medium||s.large)||{}).source_url||(m&&m.source_url)||'',au=((e.author||[])[0]||{}).name||'',tt=document.createElement('div');tt.innerHTML=p.title.rendered;
+    return `<a class="bpost" href="${esc(p.link)}" target="_blank" rel="noopener">${img?`<span class="bimg" style="background-image:url('${esc(img)}')"></span>`:'<span class="bimg none"></span>'}<span class="btx"><b>${esc(tt.textContent)}</b>${au?`<small>${esc(au)}</small>`:''}<em>Leggi ↗</em></span></a>`}).join('');band.hidden=false};
+  if(window.__blog)return show(window.__blog);
+  fetch('https://www.visionecologica.it/wp-json/wp/v2/posts?per_page=3&_embed=author,wp:featuredmedia&_fields=title,link,_links,_embedded').then(r=>r.ok?r.json():null).then(ps=>{window.__blog=ps;show(ps)}).catch(()=>{});
+};
 /* ---------- router ---------- */
 function route(){
   const h=decodeURIComponent(location.hash.slice(1))||'home';const v=V[h]||V.home;
