@@ -485,6 +485,7 @@ const pageHTML=(slug,title,path,cur)=>()=>`<section class="band"><div class="wra
 V['tesi-seguite']=pageHTML('tesi-seguite','Tesi seguite','tesi-seguite/','tesi-seguite-p');
 V['report-tecnici']=pageHTML('report-tecnici','Report tecnici','report-tecnici/','report-tecnici');
 /* ---------- corsi ---------- */
+const W3KEY=''; // chiave Web3Forms: vuota = il modulo prepara un'e-mail
 const CORSI=[
  {id:'corso-vas',sigla:'VAS',t:'La Valutazione Ambientale Strategica',sub:'Dalla teoria alla pratica',data:'Venerdì 5 marzo 2027',iso:'2027-03-05',ore:'9.00–13.00',modo:'In presenza',luogo:'Teramo',sede:'Sede Ecoview, Contrada Specola 43',doc:'Mauro Fabrizio',docr:'Docente · Ecologo',posti:'',img:'vas',pdf:'corsi/Locandina_corso_VAS_2027.pdf',
   sess:[['Programma',[['Quando si applica la VAS','Piani e programmi, verifica di assoggettabilità, ruoli delle autorità e raccordo con il processo di pianificazione.'],['Il rapporto preliminare e lo scoping',"Come definire l'ambito di influenza del piano, selezionare i temi ambientali e impostare la consultazione."],['Il Rapporto ambientale','Quadro conoscitivo, scenario senza piano, obiettivi di sostenibilità e analisi di coerenza interna ed esterna.'],['Le alternative di piano','Confronto tra scenari, valutazione degli effetti significativi e cumulativi, misure di mitigazione.'],['Dalla consultazione alla decisione','Come esaminare le osservazioni, recepire il parere motivato e redigere la dichiarazione di sintesi.'],['Il monitoraggio ambientale','Scelta degli indicatori, valori di riferimento, frequenza di rilevamento, responsabilità e misure correttive.']]]],
@@ -507,9 +508,9 @@ ${c.sess.map(([h,L])=>`<h2 class="csess">${esc(h)}</h2><ol class="cprog">${L.map
 </div><aside class="cside"><a href="${c.pdf}" download><img src="img/corsi/locandina_${c.img}.jpg" alt="Locandina del corso ${esc(c.t)}" loading="lazy"></a><p><a href="${c.pdf}" download>Scarica la locandina (PDF, formato A3) ↓</a></p><p class="spl">Per informazioni: <a href="mailto:info@ecoview.it">info@ecoview.it</a> · <a href="tel:+393479359447">347 935 9447</a></p></aside></div>
 </div></section>
 <section class="band paper" id="iscrizione"><div class="wrap" style="max-width:860px"><h2>Iscrizione</h2>
-<p>Compila il modulo e premi <b>Prepara l'e-mail di iscrizione</b>: si apre il tuo programma di posta con la richiesta già scritta, indirizzata a info@ecoview.it. Ti risponderemo con la conferma dell'iscrizione.</p>
+<p>${W3KEY?"Compila il modulo e premi <b>Invia l'iscrizione</b>: la richiesta arriva direttamente a Ecoview e ti scriveremo per confermarla.":"Compila il modulo e premi <b>Prepara l'e-mail di iscrizione</b>: si apre il tuo programma di posta con la richiesta già scritta, indirizzata a info@ecoview.it. Ti risponderemo con la conferma dell'iscrizione."}</p>
 <form class="cform" id="cform" novalidate>
-<label>Nome e cognome *<input name="nome" required autocomplete="name"></label>
+<input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off"><label>Nome e cognome *<input name="nome" required autocomplete="name"></label>
 <label>E-mail *<input name="email" type="email" required autocomplete="email"></label>
 <label>Telefono<input name="tel" type="tel" autocomplete="tel"></label>
 <label>Professione o ente<input name="prof"></label>
@@ -519,23 +520,29 @@ ${c.sess.map(([h,L])=>`<h2 class="csess">${esc(h)}</h2><ol class="cprog">${L.map
 <label class="w">Note<textarea name="note" rows="2"></textarea></label>
 <label class="w chk"><input type="checkbox" name="priv" required><span>Ho letto l'<a href="#privacy-policy">informativa privacy</a> e acconsento al trattamento dei dati per la gestione dell'iscrizione. *</span></label>
 <p class="w cerr" id="cerr" hidden></p>
-<p class="w"><button class="btn" type="submit">Prepara l'e-mail di iscrizione</button></p>
+<p class="w"><button class="btn" type="submit">${W3KEY?"Invia l'iscrizione":"Prepara l'e-mail di iscrizione"}</button></p>
 </form>
-<p class="spl">Se il programma di posta non si apre, scrivi a <a href="mailto:info@ecoview.it">info@ecoview.it</a> indicando il corso, il tuo nome e la quota scelta.</p></div></section>`;
+<p class="spl">${W3KEY?'In alternativa puoi scrivere a':'Se il programma di posta non si apre, scrivi a'} <a href="mailto:info@ecoview.it">info@ecoview.it</a> indicando il corso, il tuo nome e la quota scelta.</p></div></section>`;
  V[c.id].after=()=>{
   document.querySelector('[data-goiscr]').onclick=e=>{e.preventDefault();document.getElementById('iscrizione').scrollIntoView({behavior:'smooth'})};
   const f=document.getElementById('cform');f.onsubmit=e=>{e.preventDefault();const g=n=>f.elements[n].value.trim(),err=document.getElementById('cerr');
    const miss=[];if(!g('nome'))miss.push('nome e cognome');if(!/^\S+@\S+\.\S+$/.test(g('email')))miss.push('un indirizzo e-mail valido');if(!g('quota'))miss.push('la quota');if(!f.elements.priv.checked)miss.push("il consenso all'informativa privacy");
    if(miss.length){err.textContent='Manca: '+miss.join(', ')+'.';err.hidden=false;return}err.hidden=true;
    const righe=[`Chiedo l'iscrizione al corso "${c.t}" del ${c.data.replace(/^\S+ /,'')}.`,' ',`Nome e cognome: ${g('nome')}`,`E-mail: ${g('email')}`,g('tel')&&`Telefono: ${g('tel')}`,g('prof')&&`Professione o ente: ${g('prof')}`,g('ordine')&&`Ordine professionale: ${g('ordine')}`,`Quota: ${g('quota')}`,g('fatt')&&`Dati per la fattura: ${g('fatt')}`,g('note')&&`Note: ${g('note')}`,' ',"Ho letto l'informativa privacy di ecoview.it e acconsento al trattamento dei dati per la gestione dell'iscrizione."].filter(x=>x!==''&&x!==undefined&&x!==false);
-   location.href='mailto:info@ecoview.it?subject='+encodeURIComponent(`Iscrizione corso ${c.sigla} – ${g('nome')}`)+'&body='+encodeURIComponent(righe.join('\n'))};
+   const subj=`Iscrizione corso ${c.sigla} – ${g('nome')}`,btn=f.querySelector('button[type=submit]');
+   if(!W3KEY){location.href='mailto:info@ecoview.it?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(righe.join('\n'));return}
+   if(f.elements.botcheck.checked)return;btn.disabled=true;btn.textContent='Invio in corso…';
+   fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:W3KEY,subject:subj,from_name:'Iscrizioni ecoview.it',replyto:g('email'),Corso:`${c.t} – ${c.data}`,'Nome e cognome':g('nome'),'E-mail':g('email'),Telefono:g('tel'),'Professione o ente':g('prof'),'Ordine professionale':g('ordine'),Quota:g('quota'),'Dati per la fattura':g('fatt'),Note:g('note'),Privacy:'Consenso dato'})})
+    .then(r=>r.json()).then(j=>{if(!j.success)throw 0;f.outerHTML=`<div class="feature" style="margin-top:18px"><h3>Richiesta inviata</h3><p>Grazie ${esc(g('nome'))}, abbiamo ricevuto la tua richiesta di iscrizione al corso ${esc(c.sigla)}. Ti scriveremo a ${esc(g('email'))} per confermarla.</p></div>`})
+    .catch(()=>{btn.disabled=false;btn.textContent="Invia l'iscrizione";err.textContent="Invio non riuscito. Riprova tra poco oppure scrivi a info@ecoview.it.";err.hidden=false});
+  };
  };
 });
 
 V['privacy-policy']=()=>`<section class="band"><div class="wrap prose" style="max-width:860px">${crumb([['home','Home'],[0,'Privacy']])}<h1>Privacy e cookie policy</h1>
 
 <h2>Titolare del trattamento</h2><p>Ecoview srl, P.IVA 02096930678. Contatti: <a href="mailto:info@ecoview.it">info@ecoview.it</a> · PEC ecoviewsrl2021@pec.it.</p>
-<h2>Quali dati trattiamo</h2><p>Questo sito è informativo: non ha aree riservate, commenti né newsletter. Il modulo di iscrizione ai corsi non invia dati al sito: prepara un messaggio che parte dal tuo programma di posta, e solo se decidi di inviarlo. Non usiamo cookie di profilazione né strumenti di tracciamento.</p>
+<h2>Quali dati trattiamo</h2><p>Questo sito è informativo: non ha aree riservate, commenti né newsletter. ${W3KEY?"Le richieste di iscrizione ai corsi inviate con il modulo passano per il servizio Web3Forms, che le inoltra via e-mail a Ecoview; per la parte di sua competenza vale l'informativa del servizio.":"Il modulo di iscrizione ai corsi non invia dati al sito: prepara un messaggio che parte dal tuo programma di posta, e solo se decidi di inviarlo."} Non usiamo cookie di profilazione né strumenti di tracciamento.</p>
 <p><b>Statistiche di visita.</b> Per sapere quante persone visitano il sito e quali pagine leggono usiamo Cloudflare Web Analytics (Cloudflare Inc.), che raccoglie solo dati aggregati e anonimi (pagine viste, provenienza, paese, tipo di dispositivo) senza usare cookie, senza memorizzare dati sul tuo dispositivo e senza identificare o seguire i singoli visitatori. Il trasferimento verso gli Stati Uniti si basa sul Data Privacy Framework UE-USA.</p>
 <p><b>Dati di navigazione.</b> Il sito è ospitato su GitHub Pages (GitHub Inc., USA). Come ogni server web, GitHub registra in automatico alcuni dati tecnici delle visite, tra cui l'indirizzo IP, per garantire il funzionamento e la sicurezza del servizio. Il trattamento avviene secondo l'informativa di GitHub; il trasferimento verso gli Stati Uniti si basa sul Data Privacy Framework UE-USA.</p>
 <p><b>Caratteri tipografici.</b> I caratteri del sito sono caricati da Google Fonts (Google Ireland Ltd): per scaricarli il browser comunica a Google il proprio indirizzo IP.</p>
