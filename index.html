@@ -221,7 +221,7 @@ footer a{color:#fff}footer b{color:#fff;font-weight:600}footer .nw{white-space:n
 .collh a:hover{background:var(--paper)}.collh b{font-size:2rem;line-height:1;color:var(--green2);grid-row:span 2;min-width:2.2ch}.collh small{margin-top:4px}.collh span{font-weight:600}.collh small{color:var(--mute);font-size:14px;line-height:1.45}
 .wchi{font-size:14px;color:var(--green2);font-weight:600;margin:-4px 0 10px}
 .prose h2{font-size:1.25rem;margin:26px 0 8px}.prose p{max-width:none}
-.blogband{padding-top:0}.blogband h2 span{color:var(--green2)}
+.blogband{padding-top:0}.blogband h2 span,.formband h2 span{color:var(--green2)}
 .bposts{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .bpost{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none;color:var(--ink);background:#fff;transition:box-shadow .15s}
 .bpost:hover{box-shadow:0 4px 16px rgba(0,0,0,.08)}
@@ -338,6 +338,7 @@ V.home=()=>`
   <a href="#pubblicazioni"><b>${D.bib.length}</b><span>pubblicazioni</span></a>
  </div></div></section>
 <section class="band blogband" id="blogband" hidden><div class="wrap"><div class="head"><h2>Dal blog <span>Visione Ecologica</span></h2><a href="https://www.visionecologica.it/" target="_blank" rel="noopener">Tutti gli articoli ↗</a></div><div class="bposts" id="bposts"></div></div></section>
+${(()=>{const L=CORSI.filter(c=>c.iso>=new Date().toISOString().slice(0,10)).sort((a,b)=>a.iso.localeCompare(b.iso));return L.length?`<section class="band formband"><div class="wrap"><div class="head"><h2>Da <span>Ecoview Formazione</span></h2><a href="#ecoview-formazione">Tutti i corsi →</a></div><div class="ccards" style="margin-bottom:0">${L.map(corsoCard).join('')}</div></div></section>`:''})()}
 <section class="band paper"><div class="wrap">
  <div class="head"><h2>Le persone</h2><a href="#chi-siamo">Il gruppo e le competenze →</a></div>
  <div class="founders">${PEOPLE.slice(0,2).map(p=>`<div class="founder"><img src="img/team/${p.i}.jpg" alt="${esc(p.n)}" loading="lazy"><div><span class="k cond">${esc(p.sede)}</span><h3>${esc(p.n)}</h3><p>${esc(p.s)}</p>${p.web?`<p><a href="${p.web}" target="_blank" rel="noopener">${p.web.replace(/^https?:\/\//,'').replace(/\/$/,'')} ↗</a></p>`:''}</div></div>`).join('')}</div>
