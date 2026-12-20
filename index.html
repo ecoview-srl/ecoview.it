@@ -73,6 +73,23 @@ a.card:hover{background:var(--paper)}
 .actb{padding:18px 20px 22px;display:flex;flex-direction:column;gap:8px;flex:1}.actb h3{font-size:26px}.actb p{color:var(--mute);margin:0;font-size:15.5px}
 .act .k{color:var(--red);font-weight:600;font-size:13.5px;font-family:"Barlow Semi Condensed",Barlow,sans-serif}.more2{margin-top:auto;padding-top:8px;font-weight:600;color:var(--blue)}
 .actband{background:var(--paper)}.intro{font-size:18px;max-width:75ch}.spl{color:var(--mute);font-size:14.5px;margin:10px 0 0}
+.ccards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:24px;margin-bottom:44px}.ccards .act .ph{aspect-ratio:1600/505}
+.cbanner{aspect-ratio:1600/505;max-height:440px;width:100%;background:#f3ead6 center/cover}
+.csub{font:italic 24px/1.3 Georgia,"Times New Roman",serif;margin:2px 0 0;color:var(--mute)}
+.cfacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;margin:26px 0 8px;background:#14213d;color:#fff;border-radius:6px;overflow:hidden}
+.cfacts>div{padding:16px 20px;border-left:1px solid #ffffff26;display:flex;flex-direction:column}.cfacts>div:first-child{border-left:0}
+.cfacts span{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#b9d77a}.cfacts b{font-size:20px}.cfacts small{color:#d4dbe8;font-size:14.5px}
+.cgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:clamp(20px,4vw,56px);margin-top:18px}
+@media(max-width:860px){.cgrid{grid-template-columns:1fr}.cside{max-width:360px}}
+.csess{font:italic 28px/1.2 Georgia,"Times New Roman",serif;margin:26px 0 10px;border-bottom:2px solid var(--lime);padding-bottom:6px}
+.cprog{margin:0;padding:0;list-style:none;display:grid;gap:14px}.cprog li{display:flex;flex-direction:column}.cprog b{font-size:17.5px}.cprog span{color:var(--mute)}
+.cquote{display:flex;flex-wrap:wrap;gap:12px 34px}.cquote div{display:flex;align-items:baseline;gap:8px}.cquote b{font-size:28px;color:var(--green2)}
+.cside img{width:100%;height:auto;border:1px solid var(--line);box-shadow:0 6px 18px #0002;display:block}.cside p{margin:10px 0 0}
+.cform{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;margin-top:18px}.cform label{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:15px}
+.cform input,.cform select,.cform textarea{font:inherit;font-weight:400;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.cform .w{grid-column:1/-1}.cform .chk{flex-direction:row;align-items:flex-start;gap:10px;font-weight:400}.cform .chk input{margin-top:5px}
+.cform button{border:0;cursor:pointer;font:inherit;font-weight:600}.cerr{color:#b0382a;font-weight:600;margin:0}
+@media(max-width:620px){.cform{grid-template-columns:1fr}}
 .feature{border-left:4px solid var(--lime);background:var(--paper);padding:22px 26px;margin:8px 0}.feature h2{margin:8px 0 12px}
 @media(min-width:561px){.reg.mini .row{grid-template-columns:6em minmax(0,1fr)}}
 .matrix{width:100%;border-collapse:collapse;background:var(--bg)}.matrix th,.matrix td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}.matrix th{font-family:"Barlow Semi Condensed",Barlow,sans-serif;background:var(--green);color:#fff}
@@ -401,6 +418,7 @@ V['ecoview-gis']=()=>`<section class="band actband"><div class="wrap two"><div>$
 
 V['ecoview-formazione']=()=>`<section class="band actband"><div class="wrap two"><div>${crumb([['home','Home'],[0,'Ecoview Formazione']])}<img class="actlogo" src="img/brand/ecoview-formazione.png" alt="Ecoview Formazione"><h1 class="sr">Ecoview Formazione</h1><p class="intro">Corsi professionalizzanti e webinar su valutazioni ambientali e GIS, rivolti a professionisti, tecnici, studenti e neolaureati. Mettiamo a disposizione l'esperienza maturata in ${D.docenze.length} docenze e corsi, compresa quella di LezioniGIS.</p></div><img class="tall" src="img/foto/formazione.jpg" alt="" style="aspect-ratio:4/3"></div></section>
 <section class="band"><div class="wrap">
+<div class="head"><h2>Prossimi corsi</h2></div><div class="ccards">${CORSI.slice().sort((a,b)=>a.iso.localeCompare(b.iso)).map(corsoCard).join('')}</div>
 <div class="feature"><span class="cond sig">2027</span><h2>Corso avanzato in Valutazioni Ambientali</h2>
 <p>Un percorso professionalizzante di circa <b>50 ore in 8 moduli</b> su VAS, VIA e VIncA: metodi di analisi delle componenti ambientali, strumenti GIS, esercitazioni e casi reali seguiti dagli specialisti Ecoview, con contributi esterni e universitari.</p>
 <p>Programma, sede, modalità e date sono in definizione. Per essere avvisati all'apertura delle iscrizioni scrivete a <a href="mailto:info@ecoview.it">info@ecoview.it</a>.</p></div>
@@ -466,19 +484,68 @@ ${p.abstract?`<h2 style="font-size:24px;margin-bottom:10px">Abstract</h2><div cl
 const pageHTML=(slug,title,path,cur)=>()=>`<section class="band"><div class="wrap" style="max-width:900px">${crumb([['home','Home'],['pubblicazioni','Pubblicazioni'],[0,title]])}<h1>${title}</h1>${url(path)}${pubChips(cur)}<div class="prose">${D.pages[slug]||''}</div></div></section>`;
 V['tesi-seguite']=pageHTML('tesi-seguite','Tesi seguite','tesi-seguite/','tesi-seguite-p');
 V['report-tecnici']=pageHTML('report-tecnici','Report tecnici','report-tecnici/','report-tecnici');
+/* ---------- corsi ---------- */
+const CORSI=[
+ {id:'corso-vas',sigla:'VAS',t:'La Valutazione Ambientale Strategica',sub:'Dalla teoria alla pratica',data:'Venerdì 5 marzo 2027',iso:'2027-03-05',ore:'9.00–13.00',modo:'In presenza',luogo:'Teramo',sede:'Sede Ecoview, Contrada Specola 43',doc:'Mauro Fabrizio',docr:'Docente · Ecologo',posti:'',img:'vas',pdf:'corsi/Locandina_corso_VAS_2027.pdf',
+  sess:[['Programma',[['Quando si applica la VAS','Piani e programmi, verifica di assoggettabilità, ruoli delle autorità e raccordo con il processo di pianificazione.'],['Il rapporto preliminare e lo scoping',"Come definire l'ambito di influenza del piano, selezionare i temi ambientali e impostare la consultazione."],['Il Rapporto ambientale','Quadro conoscitivo, scenario senza piano, obiettivi di sostenibilità e analisi di coerenza interna ed esterna.'],['Le alternative di piano','Confronto tra scenari, valutazione degli effetti significativi e cumulativi, misure di mitigazione.'],['Dalla consultazione alla decisione','Come esaminare le osservazioni, recepire il parere motivato e redigere la dichiarazione di sintesi.'],['Il monitoraggio ambientale','Scelta degli indicatori, valori di riferimento, frequenza di rilevamento, responsabilità e misure correttive.']]]],
+  quote:[['80 €','Quota ordinaria'],['65 €','Entro il 5 febbraio 2027'],['50 €','Quota agevolata']],qnota:'Quota agevolata per gli iscritti agli Ordini professionali che riconoscono crediti formativi per questo corso.'},
+ {id:'corso-vinca',sigla:'VIncA',t:'La Valutazione di Incidenza Ambientale',sub:'Dalla teoria alla pratica',data:'Venerdì 9 aprile 2027',iso:'2027-04-09',ore:'10.00–13.00 / 14.00–17.00',modo:'',luogo:'Teramo',sede:'Sede Ecoview, Contrada Specola 43',doc:'Mauro Fabrizio',docr:'Docente · Ecologo',posti:'Da 6 a 20 partecipanti',img:'vinca',pdf:'corsi/Locandina_corso_VIncA_2027.pdf',
+  sess:[['Mattina',[['La Rete Natura 2000','Direttive Habitat e Uccelli, ZSC, ZPS, habitat e specie di interesse comunitario.'],['Il quadro normativo e procedurale','Normativa nazionale e regionale, Linee guida nazionali, livelli di valutazione e responsabilità.'],['Quando è necessaria la VIncA?',"Interventi interni ed esterni ai siti, area di influenza, connessioni ecologiche e casi controversi."],['Lo screening di incidenza',"Compilazione del format, condizioni d'obbligo, documentazione tecnica, criteri di valutazione ed errori ricorrenti."]]],
+   ['Pomeriggio',[['La costruzione del quadro conoscitivo','Formulari standard, obiettivi e misure di conservazione, format regionali, piani di gestione, cartografie e indagini di campo.'],['La redazione dello Studio di Incidenza','Analisi del progetto, individuazione delle interferenze, valutazione delle incidenze su habitat e specie ed effetti cumulativi.'],['Le misure di mitigazione e le conclusioni dello studio','Efficacia delle misure, incidenze residue e integrità del sito.'],['La VIncA nella pratica professionale','Analisi critica di casi reali, richieste di integrazione, errori metodologici e confronto con i partecipanti.']]]],
+  quote:[['120 €','Quota ordinaria'],['100 €','Entro il 10 marzo 2027'],['80 €','Quota agevolata']],qnota:'Quota agevolata per studenti universitari, laureati da meno di un anno o iscritti a Ordini professionali che riconosceranno crediti per il corso.'}
+];
+const corsoCard=c=>`<a class="act" href="#${c.id}"><span class="ph" style="background-image:url(img/corsi/banner_${c.img}.jpg)"></span><span class="actb"><span class="k">${esc(c.data)} · ${esc(c.luogo)}</span><h3>${esc(c.t)}</h3><p>${esc(c.sub)}. Docente: ${esc(c.doc)}.</p><span class="more2">Programma e iscrizione →</span></span></a>`;
+CORSI.forEach(c=>{
+ V[c.id]=()=>`<section class="cbanner" style="background-image:url(img/corsi/banner_${c.img}.jpg)" role="img" aria-label="Illustrazione del corso"></section>
+<section class="band"><div class="wrap">${crumb([['home','Home'],['ecoview-formazione','Ecoview Formazione'],[0,'Corso '+c.sigla]])}
+<span class="k cond" style="color:var(--red);font-weight:600">Ecoview Formazione · Corso ${esc(c.sigla)}</span><h1 style="margin-top:4px">${esc(c.t)}</h1><p class="csub">${esc(c.sub)}</p>
+<div class="cfacts"><div><span>Quando</span><b>${esc(c.data)}</b><small>Ore ${esc(c.ore)}${c.modo?' · '+esc(c.modo):''}</small></div><div><span>Dove</span><b>${esc(c.luogo)}</b><small>${esc(c.sede)}</small></div><div><span>Docente</span><b>${esc(c.doc)}</b><small>${esc(c.docr)}</small></div>${c.posti?`<div><span>Posti</span><b>${esc(c.posti)}</b></div>`:''}</div>
+<div class="cgrid"><div>
+${c.sess.map(([h,L])=>`<h2 class="csess">${esc(h)}</h2><ol class="cprog">${L.map(([t,d])=>`<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('')}</ol>`).join('')}
+<h2 class="csess">Quote di partecipazione</h2><div class="cquote">${c.quote.map(([p,l])=>`<div><b>${p}</b><span>${esc(l)}</span></div>`).join('')}</div><p class="spl">${esc(c.qnota)}</p>
+<p style="margin-top:22px"><a class="btn" href="#${c.id}" data-goiscr>Iscriviti al corso</a></p>
+</div><aside class="cside"><a href="${c.pdf}" download><img src="img/corsi/locandina_${c.img}.jpg" alt="Locandina del corso ${esc(c.t)}" loading="lazy"></a><p><a href="${c.pdf}" download>Scarica la locandina (PDF, formato A3) ↓</a></p><p class="spl">Per informazioni: <a href="mailto:info@ecoview.it">info@ecoview.it</a> · <a href="tel:+393479359447">347 935 9447</a></p></aside></div>
+</div></section>
+<section class="band paper" id="iscrizione"><div class="wrap" style="max-width:860px"><h2>Iscrizione</h2>
+<p>Compila il modulo e premi <b>Prepara l'e-mail di iscrizione</b>: si apre il tuo programma di posta con la richiesta già scritta, indirizzata a info@ecoview.it. Ti risponderemo con la conferma dell'iscrizione.</p>
+<form class="cform" id="cform" novalidate>
+<label>Nome e cognome *<input name="nome" required autocomplete="name"></label>
+<label>E-mail *<input name="email" type="email" required autocomplete="email"></label>
+<label>Telefono<input name="tel" type="tel" autocomplete="tel"></label>
+<label>Professione o ente<input name="prof"></label>
+<label>Ordine professionale (se chiedi i crediti)<input name="ordine"></label>
+<label>Quota *<select name="quota" required><option value="">Scegli…</option>${c.quote.map(([p,l])=>`<option>${p} · ${esc(l)}</option>`).join('')}</select></label>
+<label class="w">Dati per la fattura<textarea name="fatt" rows="3" placeholder="Intestatario, codice fiscale o partita IVA, indirizzo, codice SDI o PEC"></textarea></label>
+<label class="w">Note<textarea name="note" rows="2"></textarea></label>
+<label class="w chk"><input type="checkbox" name="priv" required><span>Ho letto l'<a href="#privacy-policy">informativa privacy</a> e acconsento al trattamento dei dati per la gestione dell'iscrizione. *</span></label>
+<p class="w cerr" id="cerr" hidden></p>
+<p class="w"><button class="btn" type="submit">Prepara l'e-mail di iscrizione</button></p>
+</form>
+<p class="spl">Se il programma di posta non si apre, scrivi a <a href="mailto:info@ecoview.it">info@ecoview.it</a> indicando il corso, il tuo nome e la quota scelta.</p></div></section>`;
+ V[c.id].after=()=>{
+  document.querySelector('[data-goiscr]').onclick=e=>{e.preventDefault();document.getElementById('iscrizione').scrollIntoView({behavior:'smooth'})};
+  const f=document.getElementById('cform');f.onsubmit=e=>{e.preventDefault();const g=n=>f.elements[n].value.trim(),err=document.getElementById('cerr');
+   const miss=[];if(!g('nome'))miss.push('nome e cognome');if(!/^\S+@\S+\.\S+$/.test(g('email')))miss.push('un indirizzo e-mail valido');if(!g('quota'))miss.push('la quota');if(!f.elements.priv.checked)miss.push("il consenso all'informativa privacy");
+   if(miss.length){err.textContent='Manca: '+miss.join(', ')+'.';err.hidden=false;return}err.hidden=true;
+   const righe=[`Chiedo l'iscrizione al corso "${c.t}" del ${c.data.replace(/^\S+ /,'')}.`,' ',`Nome e cognome: ${g('nome')}`,`E-mail: ${g('email')}`,g('tel')&&`Telefono: ${g('tel')}`,g('prof')&&`Professione o ente: ${g('prof')}`,g('ordine')&&`Ordine professionale: ${g('ordine')}`,`Quota: ${g('quota')}`,g('fatt')&&`Dati per la fattura: ${g('fatt')}`,g('note')&&`Note: ${g('note')}`,' ',"Ho letto l'informativa privacy di ecoview.it e acconsento al trattamento dei dati per la gestione dell'iscrizione."].filter(x=>x!==''&&x!==undefined&&x!==false);
+   location.href='mailto:info@ecoview.it?subject='+encodeURIComponent(`Iscrizione corso ${c.sigla} – ${g('nome')}`)+'&body='+encodeURIComponent(righe.join('\n'))};
+ };
+});
+
 V['privacy-policy']=()=>`<section class="band"><div class="wrap prose" style="max-width:860px">${crumb([['home','Home'],[0,'Privacy']])}<h1>Privacy e cookie policy</h1>
 
 <h2>Titolare del trattamento</h2><p>Ecoview srl, P.IVA 02096930678. Contatti: <a href="mailto:info@ecoview.it">info@ecoview.it</a> · PEC ecoviewsrl2021@pec.it.</p>
-<h2>Quali dati trattiamo</h2><p>Questo sito è informativo: non ha moduli, aree riservate, commenti né newsletter, e non chiede dati personali. Non usiamo cookie di profilazione né strumenti di tracciamento.</p>
+<h2>Quali dati trattiamo</h2><p>Questo sito è informativo: non ha aree riservate, commenti né newsletter. Il modulo di iscrizione ai corsi non invia dati al sito: prepara un messaggio che parte dal tuo programma di posta, e solo se decidi di inviarlo. Non usiamo cookie di profilazione né strumenti di tracciamento.</p>
 <p><b>Statistiche di visita.</b> Per sapere quante persone visitano il sito e quali pagine leggono usiamo Cloudflare Web Analytics (Cloudflare Inc.), che raccoglie solo dati aggregati e anonimi (pagine viste, provenienza, paese, tipo di dispositivo) senza usare cookie, senza memorizzare dati sul tuo dispositivo e senza identificare o seguire i singoli visitatori. Il trasferimento verso gli Stati Uniti si basa sul Data Privacy Framework UE-USA.</p>
 <p><b>Dati di navigazione.</b> Il sito è ospitato su GitHub Pages (GitHub Inc., USA). Come ogni server web, GitHub registra in automatico alcuni dati tecnici delle visite, tra cui l'indirizzo IP, per garantire il funzionamento e la sicurezza del servizio. Il trattamento avviene secondo l'informativa di GitHub; il trasferimento verso gli Stati Uniti si basa sul Data Privacy Framework UE-USA.</p>
 <p><b>Caratteri tipografici.</b> I caratteri del sito sono caricati da Google Fonts (Google Ireland Ltd): per scaricarli il browser comunica a Google il proprio indirizzo IP.</p>
 <p><b>Articoli del blog.</b> La home mostra gli ultimi articoli del nostro blog Visione Ecologica: per caricarli il browser si collega a visionecologica.it, che riceve l'indirizzo IP del visitatore. Non vengono usati cookie.</p>
 <p><b>E-mail.</b> Se ci scrivi, usiamo il tuo indirizzo e i dati del messaggio solo per risponderti e per l'eventuale rapporto professionale che ne segue.</p>
+<p><b>Iscrizioni ai corsi.</b> I dati che ci invii per iscriverti a un corso (nome, recapiti, professione, ordine professionale, dati di fatturazione) servono solo a gestire l'iscrizione, la fatturazione e l'eventuale riconoscimento dei crediti formativi, e sono conservati per il tempo richiesto dagli obblighi fiscali.</p>
 <h2>Cookie</h2><p>Il sito non installa cookie, né propri né di terze parti. Non serve quindi alcun consenso.</p>
 <h2>Link esterni</h2><p>Il sito rimanda a siti di terzi (enti, WebGIS, editori, DOI): per quei siti valgono le rispettive informative.</p>
 <h2>I tuoi diritti</h2><p>Puoi chiedere in ogni momento l'accesso ai tuoi dati, la rettifica, la cancellazione, la limitazione o l'opposizione al trattamento (artt. 15-22 del Regolamento UE 2016/679) scrivendo a <a href="mailto:info@ecoview.it">info@ecoview.it</a>. Hai anche il diritto di proporre reclamo al Garante per la protezione dei dati personali (<a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">garanteprivacy.it</a>).</p>
-<p class="url" style="margin-top:24px">Ultimo aggiornamento: novembre 2026.</p></div></section>`;
+<p class="url" style="margin-top:24px">Ultimo aggiornamento: dicembre 2026.</p></div></section>`;
 V.contatti=()=>`<section class="band"><div class="wrap">${crumb([['home','Home'],[0,'Contatti']])}<h1>Contatti</h1>${url('contatti/')}
 <div class="grid" style="margin-top:28px"><div class="card"><span class="k">Referente sede Abruzzo</span><h3>Mauro Fabrizio</h3><p>+39 347 935 9447<br>maurofabrizio@ecoview.it</p><p><a href="tel:+393479359447">Chiama</a> · <a href="mailto:maurofabrizio@ecoview.it">Scrivi</a></p></div>
 <div class="card"><span class="k">Referente sede Molise</span><h3>Ludovico Frate</h3><p>+39 333 376 7557<br>ludovicofrate@ecoview.it</p><p><a href="tel:+393333767557">Chiama</a> · <a href="mailto:ludovicofrate@ecoview.it">Scrivi</a> · <a href="https://ludovicofrate.it/" target="_blank" rel="noopener">ludovicofrate.it ↗</a></p></div>
@@ -496,7 +563,7 @@ V.home.after=()=>{
 function route(){
   const h=decodeURIComponent(location.hash.slice(1))||'home';const v=V[h]||V.home;
   app.innerHTML=v();window.scrollTo(0,0);
-  document.querySelectorAll('nav a[data-r]').forEach(a=>{const r=a.dataset.r;a.classList.toggle('on',h===r||(r==='esperienze'&&(h.startsWith('lavori')||!!OLD[h]||h==='esperienze'||h==='formazione'))||(r==='pubblicazioni'&&(h.startsWith('pubblicazioni-di-')||pubLabel[h]||D.pubs.some(p=>p.slug===h)||h==='report-tecnici'||h==='tesi-seguite')))});
+  document.querySelectorAll('nav a[data-r]').forEach(a=>{const r=a.dataset.r;a.classList.toggle('on',h===r||(r==='ecoview-formazione'&&h.startsWith('corso-'))||(r==='esperienze'&&(h.startsWith('lavori')||!!OLD[h]||h==='esperienze'||h==='formazione'))||(r==='pubblicazioni'&&(h.startsWith('pubblicazioni-di-')||pubLabel[h]||D.pubs.some(p=>p.slug===h)||h==='report-tecnici'||h==='tesi-seguite')))});
   $('#nav').classList.remove('open');
   if(v.after)v.after();
   const m=$('#map');if(m){window.__ro&&window.__ro.disconnect();window.__ro=new ResizeObserver(()=>drawMap(m));window.__ro.observe(m)}
