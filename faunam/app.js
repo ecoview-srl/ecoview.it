@@ -54,7 +54,7 @@ const poli=new Map();
 Promise.all(['griglia.json','confini.json'].map(f=>fetch(f).then(r=>r.json()))).then(([g,c])=>{
   celle=g;L.geoJSON(c,{interactive:false,style:{color:'#0d2630',weight:2,fill:false}}).addTo(mappa);
   for(const x of g){const p=L.polygon(x.p.map(([o,a])=>[a,o]),{color:'#00566b',weight:.7,fillOpacity:0}).addTo(strGriglia);p.bindPopup(()=>scheda(x),{maxWidth:280});poli.set(x.c,p)}
-  mappa.invalidateSize();mappa.fitBounds(AREA);disegna();
+  mappa.invalidateSize();mappa.fitBounds(AREA);specieMappa();disegna();
 }).catch(()=>{$('tot').textContent='Griglia non disponibile: ricarica la pagina.'});
 // contenuto pubblico di una cella: [id specie, segnalazioni, ultimo anno]
 function contenuto(c,classe){const r=[];for(const k of classe?[classe]:Object.keys(CL))for(const[s,[n,a]]of Object.entries(pub[k]?.[c]||{}))if(perId.has(s))r.push([s,n,a]);return r}
@@ -76,7 +76,7 @@ function disegna(){
 }
 $('m-cl').innerHTML=opz('','Tutte le classi')+Object.entries(CL).map(([k,[n]])=>opz(k,n)).join('');
 $('l-cl').innerHTML=$('a-cl').innerHTML=Object.entries(CL).map(([k,[n]])=>opz(k,n)).join('');
-function specieMappa(){const c=$('m-cl').value,p=$('m-sp').value,con=new Set();for(const k of c?[c]:Object.keys(CL))for(const x of Object.values(pub[k]||{}))for(const s in x)con.add(s);
+function specieMappa(){const c=$('m-cl').value,p=$('m-sp').value,con=new Set();for(const k of c?[c]:Object.keys(CL))for(const[cella,x]of Object.entries(pub[k]||{}))if(poli.has(cella))for(const s in x)con.add(s);
   const l=[...con].map(i=>perId.get(i)).filter(Boolean).sort((a,b)=>a.nome.localeCompare(b.nome,'it'));$('m-sp').innerHTML=opz('','Tutte le specie')+l.map(s=>opz(s.id,s.nome)).join('');if(l.some(s=>s.id===p))$('m-sp').value=p}
 $('m-cl').onchange=()=>{mappa.closePopup();specieMappa();disegna()};$('m-sp').onchange=()=>{mappa.closePopup();disegna()};
 let pubOk=false,pubV={},aggOk=false;
