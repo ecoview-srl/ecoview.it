@@ -69,12 +69,12 @@ dialog::backdrop{background:#0008}
 </section>
 <section id="v-segnala" hidden>
 <div class="bar"><input id="q" class="c" type="search" placeholder="Cerca una specie" aria-label="Cerca una specie" autocomplete="off"><select id="l-cl" class="c" aria-label="Classe"></select><select id="l-fs" class="c" aria-label="Osservate o da vedere"><option value="">Tutte</option><option value="no">Da vedere</option><option value="si">Osservate</option></select><select id="l-anno" class="c" aria-label="Anno"></select></div>
-<div class="pag"><p id="anno-tot" role="status"></p><div id="lista"></div><p>Non trovi la specie?</p><button class="b" id="altra">Segnala un'altra specie</button></div>
+<div class="pag"><p id="prog-nota" hidden></p><p id="anno-tot" role="status"></p><div id="lista"></div><p>Non trovi la specie?</p><button class="b" id="altra">Segnala un'altra specie</button></div>
 </section>
 <section id="v-miei" hidden><div class="pag"><h2>I miei avvistamenti</h2><p id="riep"></p><div class="due"><button class="b" id="x-geo">GeoJSON</button><button class="b" id="x-csv">CSV</button></div><div id="miei"></div></div></section>
 <section id="v-valida" hidden><div class="pag"><h2><span>Da validare</span><span id="v-n"></span></h2><div id="coda"></div>
 <h2>Già esaminati</h2><input id="v-q" class="c" type="search" placeholder="Cerca specie, autore o cella" aria-label="Cerca tra gli esaminati"><div id="fatti"></div>
-<h2>Archivio completo</h2><p>Tutti i dati con le coordinate esatte: da conservare come copia di sicurezza e non diffondere.</p><div class="due"><button class="b" id="t-geo">GeoJSON</button><button class="b" id="t-csv">CSV</button></div></div></section>
+<h2>Archivio completo</h2><p>Tutti i dati con le coordinate esatte: da conservare come copia di sicurezza e non diffondere.</p><div class="due"><button class="b" id="t-geo">GeoJSON</button><button class="b" id="t-csv">CSV</button></div><h2>Importa</h2><p>Dati pregressi già controllati, da un file preparato per faunAM.</p><button class="b" id="t-imp">Scegli il file</button><input type="file" id="t-file" accept=".json,application/json" aria-label="File da importare" hidden><p id="t-stato" role="status"></p></div></section>
 </main>
 <nav role="tablist"><button role="tab" data-v="mappa" aria-selected="true">Mappa</button><button role="tab" data-v="segnala">Segnala</button><button role="tab" data-v="miei">I miei dati</button><button role="tab" data-v="valida" id="n-val" hidden>Valida</button></nav>
 
@@ -82,8 +82,11 @@ dialog::backdrop{background:#0008}
 <div id="altro" class="f" style="padding:0"><label>Nome della specie<input class="c" id="a-nome" maxlength="80" autocomplete="off"></label><label>Classe<select class="c" id="a-cl"></select></label></div>
 <div id="mini" class="mini"></div><p id="gps" role="status"></p><button type="button" class="b" id="a-qui">Posizione attuale</button>
 <div class="due"><label>Data<input class="c" type="date" id="a-data" required></label><label>Ora<input class="c" type="time" id="a-ora"></label></div>
-<label>Osservazione<select class="c" id="a-tipo"><option>Vista</option><option>Udita</option><option>Traccia</option><option>Fototrappola</option><option>Bat detector</option><option>Rinvenuta morta</option></select></label>
+<label>Osservazione<select class="c" id="a-tipo"><option>Vista</option><option>Udita</option><option>Traccia</option><option>Fototrappola</option><option>Bat detector</option><option>Rinvenuta morta</option><option>Investita su strada</option></select></label>
+<label>Progetto<select class="c" id="a-prog"></select></label>
+<div id="a-rk" class="f" style="padding:0" hidden><p>Nella pagina Road Kill il punto esatto è pubblico, senza il tuo nome.</p><div class="due"><label>Individui<input class="c" type="number" id="a-num" min="1" max="99" inputmode="numeric"></label><label>Sesso<select class="c" id="a-sesso"><option value="">Non determinato</option><option>maschio</option><option>femmina</option></select></label></div><label>Età<select class="c" id="a-eta"><option value="">Non determinata</option><option>adulto</option><option>giovane</option></select></label></div>
 <div class="foto" id="a-foto"></div><button type="button" class="b" id="a-piu">Aggiungi foto (massimo 3)</button><input type="file" id="a-file" accept="image/*" multiple hidden>
+<label>Segnalatore, se diverso da te<input class="c" id="a-segn" maxlength="80" autocomplete="off"></label>
 <label>Note<input class="c" id="a-note" maxlength="500" autocomplete="off"></label>
 <button class="b p" id="a-ok">Invia</button><div class="due"><button type="button" class="b" data-chiudi>Annulla</button><button type="button" class="b d" id="a-del">Elimina</button></div></form></dialog>
 
@@ -97,7 +100,7 @@ dialog::backdrop{background:#0008}
 
 <dialog id="d-conto"><div class="f"><div id="c-fuori"><form class="f" id="f-log" style="padding:0"><h3>Accedi a faunAM</h3><p>Siamo in fase pilota: si partecipa su invito.</p><label>E-mail<input class="c" type="email" id="l-mail" autocomplete="username" required></label><label>Password<input class="c" type="password" id="l-pw" autocomplete="current-password" required></label><button class="b p">Entra</button><p id="l-err" role="alert"></p></form><button class="b" id="l-reset">Ho dimenticato la password</button></div>
 <div id="c-dentro" class="f" style="padding:0"><h3>Il tuo account</h3><p id="c-mail"></p><form id="f-nome" class="f" style="padding:0"><label>Nome mostrato al validatore<input class="c" id="c-nome" maxlength="80" required autocomplete="name"></label><button class="b p">Salva il nome</button></form><button class="b" id="esci">Esci</button></div>
-<p>Il punto esatto, le foto e il tuo nome li vedono solo tu e chi valida i dati. Sulla mappa pubblica compaiono la specie, la cella di 10 km, il numero di segnalazioni e l'anno dell'ultima.</p>
+<p>Il punto esatto, le foto e il tuo nome li vedono solo tu e chi valida i dati; fanno eccezione i punti del progetto Road Kill, che sono pubblici ma senza nome. Sulla mappa pubblica compaiono la specie, la cella di 10 km, il numero di segnalazioni e l'anno dell'ultima.</p>
 <button class="b" data-chiudi>Chiudi</button></div></dialog>
 <dialog id="d-ok"><div class="f"><h3 id="ok-t"></h3><div class="due"><button class="b" data-chiudi>Annulla</button><button class="b p" id="ok-si">Conferma</button></div></div></dialog>
 <dialog id="d-img" data-chiudi><img id="img" alt="Foto dell'avvistamento"></dialog>

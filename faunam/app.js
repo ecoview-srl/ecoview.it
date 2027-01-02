@@ -10,7 +10,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
 const CL={u:['Uccelli','#d98b00'],m:['Mammiferi','#9c3d14'],a:['Anfibi','#13804a'],r:['Rettili','#7a3fb0']};
 const STATI={attesa:'In attesa',validato:'Pubblicato',riservato:'Validato, non pubblicato',respinto:'Respinto'};
-const p2=n=>String(n).padStart(2,'0'),giorno=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`,ital=s=>s.split('-').reverse().join('/');
+const p2=n=>String(n).padStart(2,'0'),giorno=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`,ital=s=>s?s.split('-').reverse().join('/'):'data non nota';
+const PROG={roadkill:'Road Kill Abruzzo e Molise'};
 const pl=(n,a,b)=>n+' '+(n===1?a:b);
 const opz=(v,t)=>`<option value="${esc(v)}">${esc(t)}</option>`;
 
@@ -60,7 +61,7 @@ function contenuto(c,classe){const r=[];for(const k of classe?[classe]:Object.ke
 function scheda(x){
   const r=contenuto(x.c,$('m-cl').value).sort((a,b)=>perId.get(a[0]).nome.localeCompare(perId.get(b[0]).nome,'it'));
   let h=`<b>${esc(x.c)}</b>${x.r==='mare'?' (mare)':''}<br>${r.length?r.length+' specie':'Ancora nessun dato pubblicato'}`;
-  for(const k in CL){const y=r.filter(z=>perId.get(z[0]).c===k);if(y.length)h+=`<h4>${CL[k][0]}</h4>`+y.map(([s,n,a])=>`<p>${esc(perId.get(s).nome)} · ${n} (${a})</p>`).join('')}
+  for(const k in CL){const y=r.filter(z=>perId.get(z[0]).c===k);if(y.length)h+=`<h4>${CL[k][0]}</h4>`+y.map(([s,n,a])=>`<p>${esc(perId.get(s).nome)} · ${n} (${a||'anno non noto'})</p>`).join('')}
   return h;
 }
 function disegna(){
@@ -91,7 +92,7 @@ $('l-reset').onclick=async()=>{const m=$('l-mail').value.trim();if(!m){$('l-err'
   try{await A.sendPasswordResetEmail(auth,m);$('l-err').textContent="Se l'indirizzo è registrato, riceverai un'e-mail per scegliere la password."}catch{$('l-err').textContent='Invio non riuscito: controlla indirizzo e connessione.'}};
 $('f-nome').onsubmit=async e=>{e.preventDefault();try{await A.updateProfile(auth.currentUser,{displayName:$('c-nome').value.trim()});$('d-conto').close();toast('Nome salvato')}catch{toast('Nome non salvato: serve la connessione.')}};
 $('esci').onclick=()=>{A.signOut(auth);$('d-conto').close()};
-let stop=[];
+let stop=[],daProgetto='',pronto=false;
 A.onAuthStateChanged(auth,u=>{
   stop.forEach(f=>f());stop=[];utente=u;valid=false;miei=[];tutti=[];tuttiOk=false;
   $('conto-b').textContent=u?'Account':'Accedi';$('c-fuori').hidden=!!u;$('c-dentro').hidden=!u;$('n-val').hidden=true;if(vista==='valida')vai('mappa');avviso('');
@@ -99,9 +100,9 @@ A.onAuthStateChanged(auth,u=>{
     stop.push(F.onSnapshot(F.query(col('avvistamenti'),F.where('uid','==',u.uid)),{includeMetadataChanges:true},q=>{miei=righe(q);avviso(q.metadata.hasPendingWrites?'Salvato sul telefono, in attesa di rete per la sincronizzazione.':'');mostraMiei();lista();disegna()},errore));
     stop.push(F.onSnapshot(ref('ruoli',u.uid),d=>{if(!d.exists()||valid)return;valid=true;$('n-val').hidden=false;
       stop.push(F.onSnapshot(col('avvistamenti'),{includeMetadataChanges:true},q=>{tutti=righe(q);tuttiOk=!q.metadata.fromCache&&!q.metadata.hasPendingWrites;coda();pubblica()},errore))},()=>{}))}
-  mostraMiei();lista();disegna();
+  mostraMiei();lista();disegna();pronto=true;if(daProgetto)daHash();
 });
-const righe=q=>q.docs.map(d=>({...d.data(),id:d.id})).filter(a=>a.data&&CL[a.classe]);
+const righe=q=>q.docs.map(d=>({...d.data(),id:d.id})).filter(a=>typeof a.data==='string'&&CL[a.classe]);
 
 /* ---------- viste ---------- */
 function vai(v){
@@ -113,8 +114,8 @@ document.querySelector('nav').onclick=e=>{const b=e.target.closest('[data-v]');i
 let anno=String(new Date().getFullYear());
 function lista(){
   // conteggio personale dell'anno: valgono tutti i propri dati tranne quelli respinti
-  const q=norm($('q').value),c=$('l-cl').value||'u',fs=$('l-fs').value,mio=miei.filter(a=>a.stato!=='respinto'&&a.data.startsWith(anno)),n={};for(const a of mio)n[a.specie]=(n[a.specie]||0)+1;
-  const anni=[...new Set([String(new Date().getFullYear()),anno,...miei.map(a=>a.data.slice(0,4))])].sort().reverse();
+  const q=norm($('q').value),c=$('l-cl').value||'u',fs=$('l-fs').value,mio=miei.filter(a=>a.stato!=='respinto'&&!a.segnalatore&&a.data.startsWith(anno)),n={};for(const a of mio)n[a.specie]=(n[a.specie]||0)+1;
+  const anni=[...new Set([String(new Date().getFullYear()),anno,...miei.filter(a=>a.data).map(a=>a.data.slice(0,4))])].sort().reverse();
   $('l-anno').innerHTML=anni.map(a=>opz(a,a)).join('');$('l-anno').value=anno;
   const viste=k=>new Set(mio.filter(a=>a.classe===k).map(a=>a.specie==='altro'?norm(a.nome):a.specie)).size;
   $('l-cl').innerHTML=Object.entries(CL).map(([k,[t]])=>opz(k,`${t} ${viste(k)}/${gruppi(k).reduce((z,g)=>z+g.sp.length,0)}`)).join('');$('l-cl').value=c;
@@ -127,7 +128,7 @@ function lista(){
 $('q').oninput=lista;$('l-cl').onchange=()=>{$('q').value='';lista()};$('l-fs').onchange=lista;$('l-anno').onchange=()=>{anno=$('l-anno').value;lista()};
 $('lista').onclick=e=>{const b=e.target.closest('[data-s]');if(b)modulo(perId.get(b.dataset.s))};
 $('altra').onclick=()=>modulo({id:'altro',c:$('l-cl').value,nome:$('q').value.trim(),sci:''});
-const rigaAvv=(a,chi)=>`<button class="r" data-a="${esc(a.id)}"><span><b>${esc(a.nome)}</b><small>${ital(a.data)} ${esc(a.ora)} · ${esc(a.tipo)}${a.foto?.length?` · ${a.foto.length} foto`:''}${chi?' · '+esc(a.autore||'senza nome'):''}${!chi&&a.val?.motivo?' · '+esc(a.val.motivo):''}${!chi&&a.val?.era?' · corretto, era '+esc(a.val.era):''}</small></span><span class="s ${esc(a.stato)}">${STATI[a.stato]||''}</span></button>`;
+const rigaAvv=(a,chi)=>`<button class="r" data-a="${esc(a.id)}"><span><b>${esc(a.nome)}</b><small>${ital(a.data)} ${esc(a.ora)} · ${esc(a.tipo)}${a.foto?.length||a.link?` · ${(a.foto?.length||0)+(a.link?1:0)} foto`:''}${chi||a.segnalatore?' · '+esc(a.segnalatore||a.autore||'senza nome'):''}${PROG[a.progetto]?' · '+PROG[a.progetto]:''}${!chi&&a.val?.motivo?' · '+esc(a.val.motivo):''}${!chi&&a.val?.era?' · corretto, era '+esc(a.val.era):''}</small></span><span class="s ${esc(a.stato)}">${STATI[a.stato]||''}</span></button>`;
 const recenti=(a,b)=>(b.data+b.ora).localeCompare(a.data+a.ora);
 function mostraMiei(){const sp=new Set(miei.map(a=>a.specie==='altro'?norm(a.nome):a.specie));$('riep').textContent=miei.length?`${pl(miei.length,'avvistamento','avvistamenti')}, ${sp.size} specie`:'Non hai ancora inserito avvistamenti.';$('miei').innerHTML=miei.slice().sort(recenti).map(a=>rigaAvv(a)).join('')}
 $('miei').onclick=e=>{const b=e.target.closest('[data-a]'),a=b&&miei.find(x=>x.id===b.dataset.a);if(a)modulo(perId.get(a.specie)||{id:'altro',c:a.classe,nome:a.nome,sci:''},a)};
@@ -176,12 +177,14 @@ function modulo(s,a){
   $('altro').hidden=s.id!=='altro';$('a-nome').value=s.nome;$('a-cl').value=s.c;$('a-nome').required=s.id==='altro';
   $('a-nota').hidden=!a;$('a-nota').textContent=a?`${STATI[a.stato]}.${a.val?.motivo?' Motivo: '+a.val.motivo+'.':''}${a.stato!=='attesa'?' Se lo modifichi torna in validazione.':''}`:'';
   const o=new Date();$('a-data').max=giorno(o);$('a-data').value=a?a.data:giorno(o);$('a-ora').value=a?a.ora:p2(o.getHours())+':'+p2(o.getMinutes());
-  $('a-tipo').value=a?a.tipo:'Vista';$('a-note').value=a?.note||'';$('a-del').hidden=!a;$('a-ok').textContent=a?'Salva le modifiche':'Invia';$('a-ok').disabled=false;quante();
+  $('a-prog').value=a?a.progetto||'':daProgetto;$('a-segn').value=a?.segnalatore||'';$('a-num').value=a?.numero||1;$('a-sesso').value=a?.sesso||'';$('a-eta').value=a?.eta||'';$('a-tipo').value=a?a.tipo:daProgetto==='roadkill'?'Investita su strada':'Vista';campi();$('a-note').value=a?.note||'';$('a-del').hidden=!a;$('a-ok').textContent=a?'Salva le modifiche':'Invia';$('a-ok').disabled=false;quante();
   $('d-avv').showModal();$('d-avv').scrollTop=0;
   if(!mini){mini=L.map('mini');fondi(mini);mini.on('click',e=>{fermaGps();metti([e.latlng.lat,e.latlng.lng],null);dove('Punto messo a mano')})}
   mini.invalidateSize();mini.fitBounds(AREA);metti(null);carica($('a-foto'),tieni,()=>g===giro,togli);
   if(a){metti([a.lat,a.lon],a.acc,14);dove('Posizione')}else gps();
 }
+const campi=()=>{const r=$('a-prog').value==='roadkill';$('a-rk').hidden=!r};
+$('a-prog').onchange=()=>{campi();if($('a-prog').value==='roadkill')$('a-tipo').value='Investita su strada'};
 $('a-qui').onclick=gps;$('d-avv').addEventListener('close',()=>{fermaGps();giro++});
 $('a-cl').onchange=()=>{corr.c=$('a-cl').value;if(pos)metti([pos.lat,pos.lon],pos.acc)};
 $('a-piu').onclick=()=>$('a-file').click();
@@ -196,7 +199,8 @@ $('f-avv').onsubmit=e=>{e.preventDefault();if(!utente)return;
   const id=orig?.id||F.doc(col('avvistamenti')).id,b=F.writeBatch(db);
   for(const f of nuove)b.set(ref('foto',f.id),{uid:utente.uid,avv:id,dati:F.Bytes.fromUint8Array(f.dati)});
   for(const f of orig?.foto||[])if(!tieni.includes(f))b.delete(ref('foto',f));
-  b.set(ref('avvistamenti',id),{uid:utente.uid,autore:utente.displayName||'',specie:corr.id,classe:corr.id==='altro'?$('a-cl').value:corr.c,nome,sci:corr.sci||'',data:$('a-data').value,ora:$('a-ora').value,tipo:$('a-tipo').value,note:$('a-note').value.trim(),lat:pos.lat,lon:pos.lon,acc:pos.acc,cella:cella(pos.lat,pos.lon),foto:[...tieni,...nuove.map(f=>f.id)],stato:'attesa',creato:orig?.creato||new Date().toISOString()});
+  const pr=$('a-prog').value,sg=$('a-segn').value.trim();
+  b.set(ref('avvistamenti',id),{...(pr?{progetto:pr}:{}),...(sg?{segnalatore:sg}:{}),...(pr==='roadkill'?{numero:Math.max(1,Math.round(+$('a-num').value)||1),sesso:$('a-sesso').value,eta:$('a-eta').value}:{}),...(orig?.link?{link:orig.link}:{}),uid:utente.uid,autore:utente.displayName||'',specie:corr.id,classe:corr.id==='altro'?$('a-cl').value:corr.c,nome,sci:corr.sci||'',data:$('a-data').value,ora:$('a-ora').value,tipo:$('a-tipo').value,note:$('a-note').value.trim(),lat:pos.lat,lon:pos.lon,acc:pos.acc,cella:cella(pos.lat,pos.lon),foto:[...tieni,...nuove.map(f=>f.id)],stato:'attesa',creato:orig?.creato||new Date().toISOString()});
   b.commit().catch(errore); // senza rete resta in coda e parte da sola
   $('d-avv').close();toast(nome+': inviato, in attesa di validazione')};
 $('a-del').onclick=()=>{const a=orig;conferma('Eliminare questo avvistamento e le sue foto?',()=>{const b=F.writeBatch(db);for(const f of a.foto||[])b.delete(ref('foto',f));b.delete(ref('avvistamenti',a.id));b.commit().catch(errore);$('d-avv').close()})};
@@ -207,7 +211,7 @@ const dl=()=>{$('e-dl').innerHTML=[...perId.values()].map(s=>opz(s.nome,s.sci)).
 function coda(){
   const x=tutti.filter(a=>a.stato==='attesa').sort(recenti);$('v-n').textContent=x.length;$('n-val').textContent=x.length?`Valida (${x.length})`:'Valida';
   $('coda').innerHTML=x.map(a=>rigaAvv(a,1)).join('')||'<p>Nessun dato in attesa.</p>';
-  const q=norm($('v-q').value),f=tutti.filter(a=>a.stato!=='attesa'&&(!q||norm(`${a.nome} ${a.autore} ${a.cella}`).includes(q))).sort(recenti);
+  const q=norm($('v-q').value),f=tutti.filter(a=>a.stato!=='attesa'&&(!q||norm(`${a.nome} ${a.segnalatore||''} ${a.autore} ${a.cella} ${a.data}`).includes(q))).sort(recenti);
   $('fatti').innerHTML=f.slice(0,100).map(a=>rigaAvv(a,1)).join('')+(f.length>100?`<p>Altri ${f.length-100}: usa la ricerca.</p>`:'');
 }
 $('v-q').oninput=coda;
@@ -217,9 +221,10 @@ const controlla=()=>{const s=scelta();$('e-si').disabled=$('e-ris').disabled=!s;
 $('e-sp').oninput=controlla;
 function esamina(a){
   esam=a;$('e-tit').innerHTML=esc(a.nome)+`<small>${esc(a.sci)}</small>`;
-  $('e-info').textContent=`${a.autore||'Senza nome'}, ${ital(a.data)} ${a.ora}. ${a.tipo}. Cella ${a.cella}${a.acc!=null?`, precisione ±${a.acc} m`:''}.${a.note?' Note: '+a.note:''}${a.val?.era?' Segnalato come '+a.val.era+'.':''} ${STATI[a.stato]}.`;
+  $('e-info').textContent=`${a.segnalatore||a.autore||'Senza nome'}, ${ital(a.data)}${a.ora?' '+a.ora:''}. ${a.tipo}.${PROG[a.progetto]?' Progetto '+PROG[a.progetto]+'.':''}${a.numero>1?' Individui: '+a.numero+'.':''}${a.sesso?' Sesso: '+a.sesso+'.':''}${a.eta?' Età: '+a.eta+'.':''} Cella ${a.cella}${a.acc!=null?`, precisione ±${a.acc} m`:''}.${a.note?' Note: '+a.note:''}${a.val?.era?' Segnalato come '+a.val.era+'.':''} ${STATI[a.stato]}.`;
   $('e-sp').value=a.nome;$('e-mot').value=a.val?.motivo||'';controlla();$('d-val').showModal();$('d-val').scrollTop=0;
   carica($('e-foto'),a.foto||[],()=>esam===a);
+  if(a.link){const fig=document.createElement('figure'),im=new Image();im.src='../roadkillam/foto/'+encodeURIComponent(a.link);im.alt='Foto';fig.append(im);$('e-foto').append(fig)}
   if(!emini){emini=L.map('emini');fondi(emini)}emini.invalidateSize();emini.setView([a.lat,a.lon],13);if(eseg)eseg.remove();eseg=L.marker([a.lat,a.lon],{icon:spillo(a.classe)}).addTo(emini);
 }
 function decidi(stato){
@@ -236,8 +241,10 @@ let tuttiOk=false,tp;
 function pubblica(){
   if(!valid||!tuttiOk||!pubOk)return;clearTimeout(tp);tp=setTimeout(()=>{
     if(!valid||!tuttiOk||!pubOk)return;const r={u:{},m:{},a:{},r:{}};
-    for(const a of tutti.filter(a=>a.stato==='validato'&&perId.has(a.specie)).sort((x,y)=>x.id<y.id?-1:1)){const c=r[perId.get(a.specie).c][a.cella]??={},v=c[a.specie]??=[0,0];v[0]++;v[1]=Math.max(v[1],+a.data.slice(0,4))}
+    for(const a of tutti.filter(a=>a.stato==='validato'&&perId.has(a.specie)).sort((x,y)=>x.id<y.id?-1:1)){const c=r[perId.get(a.specie).c][a.cella]??={},v=c[a.specie]??=[0,0];v[0]++;v[1]=Math.max(v[1],+a.data.slice(0,4)||0)}
     const ordina=o=>Object.fromEntries(Object.keys(o).sort().map(k=>[k,Array.isArray(o[k])?o[k]:ordina(o[k])]));
+    const sp=[],p=tutti.filter(a=>a.progetto==='roadkill'&&a.stato==='validato').sort((x,y)=>x.id<y.id?-1:1).map(a=>{const t=perId.get(a.specie)||{nome:a.nome,sci:a.sci,c:a.classe};let i=sp.findIndex(z=>z[0]===t.nome);if(i<0)i=sp.push([t.nome,t.sci,t.c])-1;return[+a.lat.toFixed(5),+a.lon.toFixed(5),i,a.data,a.numero||1,a.link||'']});
+    const rk=JSON.stringify({sp,p});if(rk!==(pubRaw.roadkill??'{"sp":[],"p":[]}'))F.setDoc(ref('pubblico','roadkill'),{dati:rk}).catch(errore);
     for(const k in r){const dati=JSON.stringify(ordina(r[k]));if(dati!==(pubRaw[k]??'{}'))F.setDoc(ref('pubblico',k),{dati}).catch(errore)}
   },800);
 }
@@ -246,11 +253,24 @@ function pubblica(){
 async function scarica(nome,tipo,testo){const f=new File([testo],nome,{type:tipo});
   if(/iPhone|iPad/.test(navigator.userAgent)&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')toast('Esportazione non riuscita.')}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
-const prop=a=>({id:a.id,classe:CL[a.classe][0],nome:a.nome,nome_sci:a.sci,data:a.data,ora:a.ora,tipo:a.tipo,note:a.note,precisione:a.acc,cella:a.cella,stato:STATI[a.stato],autore:a.autore});
+const prop=a=>({id:a.id,classe:CL[a.classe][0],nome:a.nome,nome_sci:a.sci,data:a.data,ora:a.ora,tipo:a.tipo,note:a.note,precisione:a.acc,cella:a.cella,stato:STATI[a.stato],segnalatore:a.segnalatore||a.autore,inserito_da:a.autore,progetto:PROG[a.progetto]||'',numero:a.numero||'',sesso:a.sesso||'',eta:a.eta||''});
 const geo=(r,n)=>scarica(`${n}_${giorno(new Date())}.geojson`,'application/geo+json',JSON.stringify({type:'FeatureCollection',features:r.map(a=>({type:'Feature',geometry:{type:'Point',coordinates:[a.lon,a.lat]},properties:prop(a)}))}));
-const csv=(r,n)=>{const q=v=>{v=String(v??'');if(/^[=+@-]/.test(v)&&isNaN(v))v="'"+v;return/[";\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};const c=['id','classe','nome','nome_sci','data','ora','tipo','note','precisione','cella','stato','autore','lat','lon'];
+const csv=(r,n)=>{const q=v=>{v=String(v??'');if(/^[=+@-]/.test(v)&&isNaN(v))v="'"+v;return/[";\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};const c=['id','classe','nome','nome_sci','data','ora','tipo','note','precisione','cella','stato','segnalatore','inserito_da','progetto','numero','sesso','eta','lat','lon'];
   scarica(`${n}_${giorno(new Date())}.csv`,'text/csv','\ufeff'+[c.join(';'),...r.map(a=>{const p={...prop(a),lat:a.lat,lon:a.lon};return c.map(k=>q(p[k])).join(';')})].join('\r\n'))};
 $('x-geo').onclick=()=>geo(miei,'faunam_miei');$('x-csv').onclick=()=>csv(miei,'faunam_miei');$('t-geo').onclick=()=>geo(tutti,'faunam_archivio');$('t-csv').onclick=()=>csv(tutti,'faunam_archivio');
 
+// importazione di dati già validati (file preparato, formato faunam-1)
+$('t-imp').onclick=()=>$('t-file').click();
+$('t-file').onchange=async()=>{const f=$('t-file').files[0];$('t-file').value='';if(!f||!valid)return;let d;
+  try{const j=JSON.parse(await f.text());if(j.formato!=='faunam-1')throw 0;d=j.dati.filter(x=>/^[\w-]{1,40}$/.test(x.id))}catch{toast('File non riconosciuto.');return}
+  const ci=new Set(tutti.map(a=>a.id)),n=d.filter(x=>!ci.has(x.id));if(!n.length){toast('Questi dati ci sono già tutti.');return}
+  conferma(`Importare ${n.length} dati come già validati?${d.length-n.length?` Altri ${d.length-n.length} ci sono già.`:''}`,async()=>{const t=$('t-stato');
+    try{for(let i=0;i<n.length;i+=100){t.textContent=`Importo ${i} di ${n.length}…`;const b=F.writeBatch(db);for(const{id,...x}of n.slice(i,i+100))b.set(ref('avvistamenti',id),x);await b.commit()}t.textContent=`Importati ${n.length} dati.`}
+    catch(e){t.textContent='Importazione interrotta ('+(e.code||e.message)+'). Ripetila: i dati già entrati vengono saltati.'}})};
+
+// da un progetto si arriva con /faunam/#roadkill
+$('a-prog').innerHTML=opz('','Nessuno')+Object.entries(PROG).map(([k,t])=>opz(k,t)).join('');
+function daHash(){const h=location.hash.slice(1);daProgetto=PROG[h]?h:'';$('prog-nota').hidden=!daProgetto;$('prog-nota').textContent=daProgetto?`Stai segnalando per ${PROG[daProgetto]}: scegli la specie.`:'';if(daProgetto){if(utente)vai('segnala');else if(pronto&&!$('d-conto').open)$('d-conto').showModal()}}
+addEventListener('hashchange',daHash);daHash();
 lista();mostraMiei();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
