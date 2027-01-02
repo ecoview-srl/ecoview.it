@@ -52,7 +52,12 @@ service cloud.firestore {
         && request.resource.data.dati is bytes && request.resource.data.dati.size() < 300000;
     }
     // Riepilogo per cella e specie aggiunte: pubblici.
-    match /pubblico/{id} { allow read: if true; allow write: if validatore(); }
+    // Una copia vecchia dell'app non può sovrascrivere un riepilogo calcolato da una più nuova.
+    match /pubblico/{id} {
+      allow read: if true;
+      allow create: if validatore();
+      allow update: if validatore() && request.resource.data.get('v',0) >= resource.data.get('v',0);
+    }
     match /specie/{id}   { allow read: if true; allow write: if validatore(); }
     // I validatori si nominano solo dalla console Firebase.
     match /ruoli/{uid}   { allow read: if dentro() && request.auth.uid == uid; }

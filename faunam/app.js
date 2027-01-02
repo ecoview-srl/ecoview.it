@@ -79,9 +79,14 @@ $('l-cl').innerHTML=$('a-cl').innerHTML=Object.entries(CL).map(([k,[n]])=>opz(k,
 function specieMappa(){const c=$('m-cl').value,p=$('m-sp').value,con=new Set();for(const k of c?[c]:Object.keys(CL))for(const x of Object.values(pub[k]||{}))for(const s in x)con.add(s);
   const l=[...con].map(i=>perId.get(i)).filter(Boolean).sort((a,b)=>a.nome.localeCompare(b.nome,'it'));$('m-sp').innerHTML=opz('','Tutte le specie')+l.map(s=>opz(s.id,s.nome)).join('');if(l.some(s=>s.id===p))$('m-sp').value=p}
 $('m-cl').onchange=()=>{mappa.closePopup();specieMappa();disegna()};$('m-sp').onchange=()=>{mappa.closePopup();disegna()};
-let pubOk=false;
-F.onSnapshot(col('pubblico'),q=>{pubRaw={};pub={};for(const d of q.docs){const x=d.data();pubRaw[d.id]=x.dati;try{pub[d.id]=JSON.parse(x.dati)}catch{}}pubOk=!q.metadata.fromCache;specieMappa();disegna();pubblica()},()=>{$('tot').textContent='Dati non raggiungibili: riprova più tardi.'});
-F.onSnapshot(col('specie'),q=>{agg=q.docs.map(d=>({...d.data(),id:d.id,nota:''})).filter(s=>CL[s.c]&&s.nome);indice();specieMappa();disegna();lista();dl()},()=>{});
+let pubOk=false,pubV={},aggOk=false;
+// Versione del ricalcolo: va aumentata quando cambia il modo di calcolare il riepilogo pubblico.
+const VR=4;
+F.onSnapshot(col('pubblico'),{includeMetadataChanges:true},q=>{const prima=pubOk;pubRaw={};pub={};pubV={};for(const d of q.docs){const x=d.data();pubRaw[d.id]=x.dati;pubV[d.id]=x.v||0;try{pub[d.id]=JSON.parse(x.dati)}catch{}}pubOk=!q.metadata.fromCache;specieMappa();disegna();if(pubOk&&!prima)pubblica();vecchia()},()=>{$('tot').textContent='Dati non raggiungibili: riprova più tardi.'});
+F.onSnapshot(col('specie'),{includeMetadataChanges:true},q=>{agg=q.docs.map(d=>({...d.data(),id:d.id,nota:''})).filter(s=>CL[s.c]&&s.nome);indice();aggOk=!q.metadata.fromCache;specieMappa();disegna();lista();dl();pubblica()},()=>{});
+// Se il riepilogo l'ha scritto una versione più nuova, questa pagina è vecchia: si ricarica appena non c'è nulla di aperto.
+function vecchia(){if(Object.values(pubV).some(v=>v>VR)&&!document.querySelector('dialog[open]')){let t=0;try{t=+sessionStorage.ric||0;if(Date.now()-t<6e5)return;sessionStorage.ric=Date.now()}catch{return}aggiorna()}}
+async function aggiorna(){try{const g=await navigator.serviceWorker?.getRegistration();if(g){await g.update();const w=g.installing||g.waiting;if(w)await Promise.race([new Promise(r=>w.addEventListener('statechange',()=>w.state==='activated'&&r())),new Promise(r=>setTimeout(r,15000))])}}catch{}location.reload()}
 
 /* ---------- accesso ---------- */
 $('conto-b').onclick=()=>$('d-conto').showModal();
@@ -239,13 +244,14 @@ $('e-nuova').onclick=()=>{const nome=$('e-sp').value.trim().slice(0,80);conferma
 // Il riepilogo pubblico si ricalcola dall'archivio a ogni variazione, quando il validatore è collegato.
 let tuttiOk=false,tp;
 function pubblica(){
-  if(!valid||!tuttiOk||!pubOk)return;clearTimeout(tp);tp=setTimeout(()=>{
-    if(!valid||!tuttiOk||!pubOk)return;const r={u:{},m:{},a:{},r:{}};
+  if(!valid||!tuttiOk||!pubOk||!aggOk)return;clearTimeout(tp);tp=setTimeout(()=>{
+    if(!valid||!tuttiOk||!pubOk||!aggOk)return;const r={u:{},m:{},a:{},r:{}};
     for(const a of tutti.filter(a=>a.stato==='validato'&&perId.has(a.specie)).sort((x,y)=>x.id<y.id?-1:1)){const c=r[perId.get(a.specie).c][a.cella]??={},v=c[a.specie]??=[0,0];v[0]++;v[1]=Math.max(v[1],+a.data.slice(0,4)||0)}
     const ordina=o=>Object.fromEntries(Object.keys(o).sort().map(k=>[k,Array.isArray(o[k])?o[k]:ordina(o[k])]));
     const sp=[],p=tutti.filter(a=>a.progetto==='roadkill'&&a.stato==='validato').sort((x,y)=>x.id<y.id?-1:1).map(a=>{const t=perId.get(a.specie)||{nome:a.nome,sci:a.sci,c:a.classe};let i=sp.findIndex(z=>z[0]===t.nome);if(i<0)i=sp.push([t.nome,t.sci,t.c])-1;return[+a.lat.toFixed(5),+a.lon.toFixed(5),i,a.data,a.numero||1,a.link||'']});
-    const rk=JSON.stringify({sp,p});if(rk!==(pubRaw.roadkill??'{"sp":[],"p":[]}'))F.setDoc(ref('pubblico','roadkill'),{dati:rk}).catch(errore);
-    for(const k in r){const dati=JSON.stringify(ordina(r[k]));if(dati!==(pubRaw[k]??'{}'))F.setDoc(ref('pubblico',k),{dati}).catch(errore)}
+    const scrivi=(k,dati)=>{const v=pubV[k]??-1;if(v>VR||(v===VR&&dati===pubRaw[k]))return;F.setDoc(ref('pubblico',k),{dati,v:VR}).catch(errore)};
+    scrivi('roadkill',JSON.stringify({sp,p}));
+    for(const k in r)scrivi(k,JSON.stringify(ordina(r[k])));
   },800);
 }
 
