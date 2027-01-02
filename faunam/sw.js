@@ -1,8 +1,13 @@
-// Tiene l'app disponibile senza rete. Se modifichi i file, l'aggiornamento arriva alla seconda apertura.
-const APP='faunam-app-4',MAPPA='faunam-mappa-1',MAX=1500;
+// Tiene l'app disponibile senza rete. Se modifichi i file, cambia il numero di APP: all'apertura successiva la pagina si ricarica da sola con la versione nuova.
+const APP='faunam-app-5',MAPPA='faunam-mappa-1',MAX=1500;
 const FILE=['./','index.html','app.js','specie.js','griglia.js','griglia.json','confini.json','firebase-config.js','manifest.webmanifest','icona-192.png','lib/leaflet.js','lib/leaflet.css','lib/images/layers.png','lib/images/layers-2x.png','lib/firebase-app.js','lib/firebase-auth.js','lib/firebase-firestore.js'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(APP).then(c=>c.addAll(FILE)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('faunam-')&&n!==APP&&n!==MAPPA).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
+self.addEventListener('install',e=>e.waitUntil(caches.open(APP).then(c=>c.addAll(FILE.map(f=>new Request(f,{cache:'no-cache'})))).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+  const v=(await caches.keys()).filter(n=>n.startsWith('faunam-app-')&&n!==APP);
+  await Promise.all(v.map(n=>caches.delete(n)));await self.clients.claim();
+  // solo se sostituisce una versione precedente, non alla prima installazione
+  if(v.length)for(const c of await self.clients.matchAll({type:'window'}))c.navigate(c.url).catch(()=>{});
+})()));
 self.addEventListener('fetch',e=>{
   const r=e.request,u=new URL(r.url);
   if(r.method!=='GET')return;
