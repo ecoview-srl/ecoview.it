@@ -181,7 +181,7 @@ function modulo(s,a){
   $('a-tit').innerHTML=s.id==='altro'?"Segnala un'altra specie":esc(s.nome)+`<small>${esc(s.sci)}</small>`;
   $('altro').hidden=s.id!=='altro';$('a-nome').value=s.nome;$('a-cl').value=s.c;$('a-nome').required=s.id==='altro';
   $('a-nota').hidden=!a;$('a-nota').textContent=a?`${STATI[a.stato]}.${a.val?.motivo?' Motivo: '+a.val.motivo+'.':''}${a.stato!=='attesa'?' Se lo modifichi torna in validazione.':''}`:'';
-  const o=new Date();$('a-data').max=giorno(o);$('a-data').value=a?a.data:giorno(o);$('a-ora').value=a?a.ora:p2(o.getHours())+':'+p2(o.getMinutes());
+  const o=new Date();$('a-data').max=giorno(o);$('a-data').value=a?a.data:giorno(o);$('a-data').required=!a||!!a.data;$('a-ora').value=a?a.ora:p2(o.getHours())+':'+p2(o.getMinutes());
   $('a-prog').value=a?a.progetto||'':daProgetto;$('a-segn').value=a?.segnalatore||'';$('a-num').value=a?.numero||1;$('a-sesso').value=a?.sesso||'';$('a-eta').value=a?.eta||'';$('a-tipo').value=a?a.tipo:daProgetto==='roadkill'?'Investita su strada':'Vista';campi();$('a-note').value=a?.note||'';$('a-del').hidden=!a;$('a-ok').textContent=a?'Salva le modifiche':'Invia';$('a-ok').disabled=false;quante();
   $('d-avv').showModal();$('d-avv').scrollTop=0;
   if(!mini){mini=L.map('mini');fondi(mini);mini.on('click',e=>{fermaGps();metti([e.latlng.lat,e.latlng.lng],null);dove('Punto messo a mano')})}
