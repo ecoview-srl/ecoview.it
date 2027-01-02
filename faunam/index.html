@@ -28,7 +28,7 @@ main{flex:1;min-height:0;position:relative}
 main>section{position:absolute;inset:0;overflow-y:auto}
 #v-mappa{display:flex;flex-direction:column;overflow:hidden}
 .bar{background:var(--bg);display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line)}
-.bar>*{flex:1 1 150px}#v-segnala .bar{position:sticky;top:0;z-index:2}
+.bar>*{flex:1 1 150px}#v-segnala .bar #q,#v-segnala .bar #l-cl{flex-basis:100%}#anno-tot{margin:14px 0 0;font-size:17px}#anno-tot b{font-size:34px;line-height:1;color:var(--top)}#v-segnala .bar{position:sticky;top:0;z-index:2}
 .c{height:44px;border:1px solid var(--mut);border-radius:8px;background:var(--bg);padding:0 12px;font-size:16px;width:100%}
 #tot{margin:0;padding:8px 16px;font-size:15px;border-bottom:1px solid var(--line)}
 #mappa{flex:1;min-height:0;z-index:0}
@@ -37,7 +37,7 @@ main>section{position:absolute;inset:0;overflow-y:auto}
 .pag{max-width:900px;margin:auto;padding:0 16px 28px}
 h2{display:flex;justify-content:space-between;gap:12px;font-size:18px;margin:22px 0 2px;color:var(--nut)}
 .r{width:100%;display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 6px;border:0;border-bottom:1px solid var(--line);background:none;text-align:start}
-.r>span:first-child{flex:1}.r b{font-weight:600}.r small{display:block;color:var(--mut);font-size:14px}
+.r>span:first-child{flex:1}h2 span:last-child{white-space:nowrap}.r b{font-weight:600}.r small{display:block;color:var(--mut);font-size:14px}
 .n{background:var(--sun);border-radius:8px;min-width:30px;padding:3px 6px;text-align:center;font-weight:700}
 .s{border-radius:6px;padding:3px 8px;font-size:13px;font-weight:600;background:#e7edef;white-space:nowrap}.s.validato{background:#cfeedd;color:#0c4a2b}.s.riservato{background:#dfe3fb;color:#27307d}.s.respinto{background:#fbdcd3;color:#7c230a}.s.attesa{background:var(--on);color:#604700}
 .b{min-height:48px;border:1px solid var(--mut);border-radius:10px;background:var(--bg);padding:0 16px;font-weight:600;width:100%}
@@ -68,8 +68,8 @@ dialog::backdrop{background:#0008}
 <p id="tot" role="status">Carico la mappa…</p><div id="mappa"></div>
 </section>
 <section id="v-segnala" hidden>
-<div class="bar"><input id="q" class="c" type="search" placeholder="Cerca una specie" aria-label="Cerca una specie" autocomplete="off"><select id="l-cl" class="c" aria-label="Classe"></select></div>
-<div class="pag"><div id="lista"></div><p>Non trovi la specie?</p><button class="b" id="altra">Segnala un'altra specie</button></div>
+<div class="bar"><input id="q" class="c" type="search" placeholder="Cerca una specie" aria-label="Cerca una specie" autocomplete="off"><select id="l-cl" class="c" aria-label="Classe"></select><select id="l-fs" class="c" aria-label="Osservate o da vedere"><option value="">Tutte</option><option value="no">Da vedere</option><option value="si">Osservate</option></select><select id="l-anno" class="c" aria-label="Anno"></select></div>
+<div class="pag"><p id="anno-tot" role="status"></p><div id="lista"></div><p>Non trovi la specie?</p><button class="b" id="altra">Segnala un'altra specie</button></div>
 </section>
 <section id="v-miei" hidden><div class="pag"><h2>I miei avvistamenti</h2><p id="riep"></p><div class="due"><button class="b" id="x-geo">GeoJSON</button><button class="b" id="x-csv">CSV</button></div><div id="miei"></div></div></section>
 <section id="v-valida" hidden><div class="pag"><h2><span>Da validare</span><span id="v-n"></span></h2><div id="coda"></div>

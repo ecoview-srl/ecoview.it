@@ -110,14 +110,21 @@ function vai(v){
   if(v==='mappa'){mappa.closePopup();mappa.invalidateSize();disegna()}
 }
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('[data-v]');if(b)vai(b.dataset.v)};
+let anno=String(new Date().getFullYear());
 function lista(){
-  const q=norm($('q').value),c=$('l-cl').value,n={};for(const a of miei)n[a.specie]=(n[a.specie]||0)+1;
-  const riga=s=>`<button class="r" data-s="${esc(s.id)}"><span><b>${esc(s.nome)}</b><small><i>${esc(s.sci)}</i></small></span>${n[s.id]?`<span class="n">${n[s.id]}</span>`:''}</button>`;
+  // conteggio personale dell'anno: valgono tutti i propri dati tranne quelli respinti
+  const q=norm($('q').value),c=$('l-cl').value||'u',fs=$('l-fs').value,mio=miei.filter(a=>a.stato!=='respinto'&&a.data.startsWith(anno)),n={};for(const a of mio)n[a.specie]=(n[a.specie]||0)+1;
+  const anni=[...new Set([String(new Date().getFullYear()),anno,...miei.map(a=>a.data.slice(0,4))])].sort().reverse();
+  $('l-anno').innerHTML=anni.map(a=>opz(a,a)).join('');$('l-anno').value=anno;
+  const viste=k=>new Set(mio.filter(a=>a.classe===k).map(a=>a.specie==='altro'?norm(a.nome):a.specie)).size;
+  $('l-cl').innerHTML=Object.entries(CL).map(([k,[t]])=>opz(k,`${t} ${viste(k)}/${gruppi(k).reduce((z,g)=>z+g.sp.length,0)}`)).join('');$('l-cl').value=c;
+  const tot=Object.keys(CL).reduce((z,k)=>z+viste(k),0);$('anno-tot').innerHTML=`<b>${tot}</b> specie osservate da te nel ${esc(anno)}`;
+  const riga=s=>`<button class="r" data-s="${esc(s.id)}"><span><b>${esc(s.nome)}</b><small><i>${esc(s.sci)}</i>${s.nota?' · '+esc(s.nota):''}</small></span>${n[s.id]?`<span class="n">${n[s.id]}</span>`:''}</button>`;
   let h='';
-  for(const k of q?Object.keys(CL):[c])for(const g of gruppi(k)){const r=g.sp.filter(s=>!q||norm(s.nome+' '+s.sci).includes(q));if(r.length)h+=`<h2>${esc(g.nome)}</h2>`+r.map(riga).join('')}
-  $('lista').innerHTML=h||'<p>Nessuna specie con questo nome.</p>';
+  for(const k of q?Object.keys(CL):[c])for(const g of gruppi(k)){const r=g.sp.filter(s=>(!q||norm(s.nome+' '+s.sci).includes(q))&&(!fs||(fs==='si')===!!n[s.id]));if(r.length)h+=`<h2><span>${esc(g.nome)}</span><span>${g.sp.filter(s=>n[s.id]).length} / ${g.sp.length}</span></h2>`+r.map(riga).join('')}
+  $('lista').innerHTML=h||'<p>Nessuna specie con questi filtri.</p>';
 }
-$('q').oninput=lista;$('l-cl').onchange=()=>{$('q').value='';lista()};
+$('q').oninput=lista;$('l-cl').onchange=()=>{$('q').value='';lista()};$('l-fs').onchange=lista;$('l-anno').onchange=()=>{anno=$('l-anno').value;lista()};
 $('lista').onclick=e=>{const b=e.target.closest('[data-s]');if(b)modulo(perId.get(b.dataset.s))};
 $('altra').onclick=()=>modulo({id:'altro',c:$('l-cl').value,nome:$('q').value.trim(),sci:''});
 const rigaAvv=(a,chi)=>`<button class="r" data-a="${esc(a.id)}"><span><b>${esc(a.nome)}</b><small>${ital(a.data)} ${esc(a.ora)} · ${esc(a.tipo)}${a.foto?.length?` · ${a.foto.length} foto`:''}${chi?' · '+esc(a.autore||'senza nome'):''}${!chi&&a.val?.motivo?' · '+esc(a.val.motivo):''}${!chi&&a.val?.era?' · corretto, era '+esc(a.val.era):''}</small></span><span class="s ${esc(a.stato)}">${STATI[a.stato]||''}</span></button>`;

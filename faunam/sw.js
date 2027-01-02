@@ -1,5 +1,5 @@
 // Tiene l'app disponibile senza rete. Se modifichi i file, l'aggiornamento arriva alla seconda apertura.
-const APP='faunam-app-1',MAPPA='faunam-mappa-1',MAX=1500;
+const APP='faunam-app-2',MAPPA='faunam-mappa-1',MAX=1500;
 const FILE=['./','index.html','app.js','specie.js','griglia.js','griglia.json','confini.json','firebase-config.js','manifest.webmanifest','icona-192.png','lib/leaflet.js','lib/leaflet.css','lib/images/layers.png','lib/images/layers-2x.png','lib/firebase-app.js','lib/firebase-auth.js','lib/firebase-firestore.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(APP).then(c=>c.addAll(FILE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('faunam-')&&n!==APP&&n!==MAPPA).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
